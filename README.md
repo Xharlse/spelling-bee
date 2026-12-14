@@ -11,24 +11,35 @@ progreso viven en el dispositivo.
 
 ## Cómo funciona una sesión
 
-1. Se elige el tamaño de la sesión (5, 10, 15 o 20 palabras) y la velocidad de la voz.
-2. La app pronuncia una palabra en inglés sin mostrarla.
-3. El niño pulsa el micrófono y deletrea: *"c, a, t"*.
-4. La app muestra lo que entendió en un campo editable (se puede corregir o escribir).
-5. Al comprobar, compara letra por letra: aciertos en verde, letras distintas en rojo,
+1. Se elige la velocidad de la voz y se toca **Start practice**.
+2. La app baraja las 270 palabras. Cada una aparece una sola vez en la primera pasada.
+3. La app pronuncia una palabra en inglés sin mostrarla.
+4. El niño pulsa el micrófono y usa el formato de Spelling Bee:
+   **“answer, A, N, S, W, E, R, answer”**.
+5. La app muestra lo que entendió en un campo editable (se puede corregir o escribir).
+6. Al comprobar, compara letra por letra: aciertos en verde, letras distintas en rojo,
    letras que faltaron en gris.
-6. Las palabras falladas vuelven al final de la misma sesión y quedan marcadas para repaso.
+7. Las palabras incorrectas pasan a **Review time**, ordenadas primero las más débiles.
+8. **Stop practice** detiene en cualquier momento y regresa al resumen. La palabra
+   en curso no se cuenta como error si todavía no fue comprobada.
 
-El reconocimiento de letras convierte nombres hablados a letras: `see ay tee` → `CAT`,
-`double u` → `W`, `double l` → `LL`, e ignora muletillas como *"capital"* o *"A as in apple"*.
-Si el niño dice la palabra completa en vez de deletrearla, también se acepta.
+Durante la práctica se muestran contadores en vivo: mostradas, restantes, correctas al
+primer intento, con pista, incorrectas, pendientes de repaso y no respondidas.
+
+El reconocimiento convierte nombres hablados a letras: `see ay tee` → `CAT`,
+`double u` → `W`, `double l` → `LL`, e ignora muletillas como *"capital"* o
+*"A as in apple"*. La palabra repetida al principio y al final se usa como envoltorio
+y no forma parte del deletreo. Las letras equivocadas **no** se corrigen solas.
+
+Decir únicamente la palabra en voz alta no cuenta como respuesta: el niño debe
+deletrear. La respuesta escrita a mano sí se acepta.
 
 ## Comandos
 
 ```bash
 npm install
 npm run dev      # desarrollo en http://localhost:5173
-npm run test     # pruebas de la lógica de deletreo (6 pruebas)
+npm run test     # pruebas de lógica y reconocimiento (18 pruebas)
 npm run build    # compila a dist/
 npm run preview  # sirve dist/ en http://localhost:4173
 npm run lint

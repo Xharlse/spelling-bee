@@ -7,7 +7,7 @@
     "dev": "vite",
     "build": "tsc -b && vite build",
     "lint": "oxlint",
-    "test": "node --test src/lib/spelling.test.ts",
+    "test": "node --test src/lib/spelling.test.ts src/lib/speech.test.ts",
     "check": "npm run test && npm run build",
     "preview": "vite preview"
   },

@@ -1,12 +1,16 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import {
+  buildGlobalReviewWords,
   buildQueue,
   cleanAnswer,
   compareSpelling,
   lettersOnly,
   normalizeSpokenSpelling,
+  parseSpellingBeeVoice,
   parseWordList,
+  shuffledUniqueWords,
+  sortWordsForReview,
 } from './spelling.ts';
 import { SCHOOL_WORDS } from './wordlist.ts';
 
@@ -47,6 +51,73 @@ test('queue puts recent misses before mastered words', () => {
     dog: { attempts: 3, correct: 3, streak: 4, lastWrong: false, lastSeen: null },
   };
   assert.deepEqual(buildQueue(['cat', 'dog', 'fish'], stats, 2).slice(0, 1), ['cat']);
+});
+
+test('official format is word, letters, word', () => {
+  const parsed = parseSpellingBeeVoice('answer, A, N, S, W, E, R, answer', 'answer');
+  assert.equal(parsed.extractedSpelling, 'ANSWER');
+  assert.equal(parsed.isValidFormat, true);
+  assert.equal(parsed.format, 'word-letters-word');
+  assert.equal(parsed.heardWordOnly, false);
+});
+
+test('letters alone and a missing final word are still usable', () => {
+  assert.equal(parseSpellingBeeVoice('A N S W E R', 'answer').extractedSpelling, 'ANSWER');
+  assert.equal(parseSpellingBeeVoice('answer A N S W E R', 'answer').format, 'partial-wrapper');
+});
+
+test('saying only the word is not a spelling attempt', () => {
+  const parsed = parseSpellingBeeVoice('answer answer', 'answer');
+  assert.equal(parsed.extractedSpelling, '');
+  assert.equal(parsed.isValidFormat, false);
+  assert.equal(parsed.heardWordOnly, true);
+});
+
+test('wrong letters are preserved, not auto-corrected', () => {
+  assert.equal(
+    parseSpellingBeeVoice('answer, A, N, X, W, E, R, answer', 'answer').extractedSpelling,
+    'ANXWER',
+  );
+});
+
+test('double letters work inside the official format', () => {
+  assert.equal(
+    parseSpellingBeeVoice('balloons, B, A, double L, O, O, N, S, balloons', 'balloons').extractedSpelling,
+    'BALLOONS',
+  );
+  assert.equal(parseSpellingBeeVoice('answer, A, N, S, double-u, E, R, answer', 'answer').extractedSpelling, 'ANSWER');
+});
+
+test('a repeated recognition sequence collapses to one spelling', () => {
+  const parsed = parseSpellingBeeVoice(
+    'answer A N S W E R answer answer A N S W E R answer',
+    'answer',
+  );
+  assert.equal(parsed.extractedSpelling, 'ANSWER');
+});
+
+test('multi-word entries use the whole phrase as the wrapper', () => {
+  assert.equal(
+    parseSpellingBeeVoice('Pacific Ocean, P A C I F I C O C E A N, Pacific Ocean', 'Pacific Ocean')
+      .extractedSpelling,
+    'PACIFICOCEAN',
+  );
+});
+
+test('random queue contains every unique word exactly once', () => {
+  const queue = shuffledUniqueWords(['cat', 'dog', 'cat', 'fish']);
+  assert.equal(queue.length, 3);
+  assert.deepEqual([...queue].sort(), ['cat', 'dog', 'fish']);
+});
+
+test('review ordering puts wrong and weak words first', () => {
+  const stats = {
+    cat: { attempts: 4, correct: 4, streak: 4, lastWrong: false, lastSeen: null },
+    dog: { attempts: 4, correct: 1, streak: 0, lastWrong: true, lastSeen: null },
+    fish: { attempts: 2, correct: 1, streak: 1, lastWrong: false, lastSeen: null },
+  };
+  assert.equal(sortWordsForReview(['cat', 'fish', 'dog'], stats)[0], 'dog');
+  assert.deepEqual(buildGlobalReviewWords(['cat', 'fish', 'dog'], stats), ['dog']);
 });
 
 test('school list has 270 entries, no duplicates, alphabetical', () => {

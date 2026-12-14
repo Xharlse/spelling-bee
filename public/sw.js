@@ -1,6 +1,6 @@
 /* Offline shell for the installed app. All paths are relative so the app also
    works from a sub-path such as /spelling-bee/ on GitHub Pages. */
-const CACHE = 'spelling-bee-v3';
+const CACHE = 'spelling-bee-v4';
 const BASE = new URL('./', self.location.href).pathname;
 const CORE = ['', 'index.html', 'manifest.webmanifest', 'icon.svg', 'apple-touch-icon.png'];
 
