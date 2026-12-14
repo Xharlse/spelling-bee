@@ -1,0 +1,110 @@
+# Spelling Bee Practice
+
+App web para practicar deletreo en inglés en un iPad: escucha la palabra, la
+deletrea en voz alta y la app compara lo que entendió letra por letra.
+
+Lista incluida: **270 palabras de 3rd Grade — Interschool Spelling Bee**
+(Colegio Regional Bilingüe Green School).
+
+Pensada para primaria, sin cuentas y sin servidor: la lista de palabras y el
+progreso viven en el dispositivo.
+
+## Cómo funciona una sesión
+
+1. Se elige el tamaño de la sesión (5, 10, 15 o 20 palabras) y la velocidad de la voz.
+2. La app pronuncia una palabra en inglés sin mostrarla.
+3. El niño pulsa el micrófono y deletrea: *"c, a, t"*.
+4. La app muestra lo que entendió en un campo editable (se puede corregir o escribir).
+5. Al comprobar, compara letra por letra: aciertos en verde, letras distintas en rojo,
+   letras que faltaron en gris.
+6. Las palabras falladas vuelven al final de la misma sesión y quedan marcadas para repaso.
+
+El reconocimiento de letras convierte nombres hablados a letras: `see ay tee` → `CAT`,
+`double u` → `W`, `double l` → `LL`, e ignora muletillas como *"capital"* o *"A as in apple"*.
+Si el niño dice la palabra completa en vez de deletrearla, también se acepta.
+
+## Comandos
+
+```bash
+npm install
+npm run dev      # desarrollo en http://localhost:5173
+npm run test     # pruebas de la lógica de deletreo (6 pruebas)
+npm run build    # compila a dist/
+npm run preview  # sirve dist/ en http://localhost:4173
+npm run lint
+```
+
+`npm run check` ejecuta pruebas y build juntos.
+
+## Abrirla en el iPad
+
+El micrófono del navegador solo funciona en **HTTPS** (o en `localhost` desde el
+propio equipo). El iPad necesita una URL publicada. Al ser una app estática, basta
+con subir `dist/` a cualquier hosting con HTTPS:
+
+```bash
+npm run build
+# luego: Netlify Drop, Vercel, Cloudflare Pages o GitHub Pages con la carpeta dist/
+```
+
+En el iPad:
+
+1. Abrir la URL en **Safari**.
+2. Tocar **Compartir → Añadir a pantalla de inicio**.
+3. Abrirla desde el icono: arranca a pantalla completa y guarda el progreso en el iPad.
+
+### Probar la voz primero
+
+En la pantalla de inicio hay una tarjeta **Voice test**. Antes de practicar en serio:
+
+1. Tocar **Tap & spell** y decir el alfabeto en inglés.
+2. Revisar el campo "Lo que entendió" y ver si las letras se distinguen.
+3. Si Safari no reconoce bien, usar el **micrófono del teclado del iPad** sobre el
+   campo de respuesta (dictado de iOS) o escribir las letras. La app acepta las tres formas.
+
+El reconocimiento de Safari puede usar un servicio del navegador y necesitar internet.
+La app **no guarda audios**: solo el texto de lo que entendió, y ni eso se envía a ningún lado.
+
+## Cargar la lista de la escuela
+
+La app ya incluye las 270 palabras del examen (las dos hojas escaneadas) en `src/lib/wordlist.ts`.
+
+En **Parent tools**:
+
+- Pegar las palabras (una por línea, separadas por comas o espacios) y pulsar
+  **Replace list** o **Add to current list**.
+- O abrir un archivo `.txt` / `.csv`.
+- **Restore school list** vuelve a las 270 palabras del examen.
+- **Export progress** descarga un JSON con palabras y estadísticas.
+- **Reset progress** borra las estadísticas sin tocar la lista.
+
+La lista se normaliza: se ignoran duplicados y caracteres que no sean letras.
+Ojo con las cuatro entradas de dos palabras (`credit card`, `iced tea`,
+`Pacific Ocean`, `question mark`): si se vuelven a importar desde un texto, el
+importador las separa en dos palabras; en la lista incluida se conservan
+completas y se comparan solo por letras.
+
+## Estructura
+
+```
+src/
+  App.tsx              pantallas (inicio, práctica, resultados) y estado
+  App.css              estilos para tablet, botones grandes
+  lib/wordlist.ts      las 270 palabras del examen
+  lib/spelling.ts      normalización del deletreo, comparación, repaso, importación
+  lib/spelling.test.ts pruebas de la lógica (node --test)
+  lib/speech.ts        voz en inglés y reconocimiento (SpeechRecognition / webkitSpeechRecognition)
+public/
+  manifest.webmanifest PWA instalable
+  sw.js                caché del shell para abrirla sin conexión
+  icon.svg             icono de la app
+  apple-touch-icon.png icono de pantalla de inicio del iPad
+```
+
+## Límites conocidos
+
+- El reconocimiento de letras depende del motor del navegador; letras como B/D, M/N
+  o P/T pueden confundirse. Por eso lo entendido siempre se puede corregir antes de comprobar.
+- La voz en inglés depende de las voces instaladas en iOS; si suena raro, revisar
+  Ajustes → Accesibilidad → Contenido hablado → Voces → Inglés.
+- El progreso es local a cada dispositivo y cada navegador; no hay sincronización.
