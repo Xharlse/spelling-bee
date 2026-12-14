@@ -40,6 +40,10 @@ npm run lint
 
 Ya está publicada: **https://xharlse.github.io/spelling-bee/**
 
+![Código QR de la app](docs/ipad-qr.png)
+
+Escanéalo con la cámara del iPad para abrirla directamente.
+
 El micrófono del navegador solo funciona en **HTTPS**, así que esta URL es la
 que se usa en el iPad. Para dejarla con icono propio:
 
