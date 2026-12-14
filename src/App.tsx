@@ -91,7 +91,32 @@ export default function App() {
   const fileRef = useRef<HTMLInputElement | null>(null);
 
   const [voiceSupported] = useState(() => recognitionSupported());
+  // On an iPad/iPhone still running in a Safari tab, explain how to install it.
+  const [showInstallHint, setShowInstallHint] = useState(() => {
+    const nav = navigator as Navigator & { standalone?: boolean };
+    const standalone =
+      window.matchMedia?.('(display-mode: standalone)').matches === true || nav.standalone === true;
+    const isIOS =
+      /iPad|iPhone|iPod/.test(navigator.userAgent) ||
+      (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+    let dismissed = false;
+    try {
+      dismissed = localStorage.getItem('spelling-bee-install-hint') === 'dismissed';
+    } catch {
+      /* storage unavailable */
+    }
+    return isIOS && !standalone && !dismissed;
+  });
   const currentWord = queue[index] ?? '';
+
+  function dismissInstallHint() {
+    setShowInstallHint(false);
+    try {
+      localStorage.setItem('spelling-bee-install-hint', 'dismissed');
+    } catch {
+      /* storage unavailable */
+    }
+  }
 
   // Persist everything locally on the iPad.
   useEffect(() => {
@@ -347,6 +372,20 @@ export default function App() {
         <div className="notice" role="alert">
           <span>{message}</span>
           <button type="button" aria-label="Cerrar aviso" onClick={() => setMessage('')}>×</button>
+        </div>
+      )}
+
+      {showInstallHint && (
+        <div className="install-hint">
+          <span className="install-icon" aria-hidden="true">⎋</span>
+          <div>
+            <strong>Add it to the home screen</strong>
+            <p>
+              Toca <b>Compartir</b> en Safari y elige <b>Añadir a pantalla de inicio</b>.
+              Después ábrela desde el icono: se verá a pantalla completa, como una app.
+            </p>
+          </div>
+          <button type="button" aria-label="Ocultar esta sugerencia" onClick={dismissInstallHint}>×</button>
         </div>
       )}
 

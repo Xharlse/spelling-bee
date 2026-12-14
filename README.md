@@ -38,20 +38,25 @@ npm run lint
 
 ## Abrirla en el iPad
 
-El micrófono del navegador solo funciona en **HTTPS** (o en `localhost` desde el
-propio equipo). El iPad necesita una URL publicada. Al ser una app estática, basta
-con subir `dist/` a cualquier hosting con HTTPS:
+Ya está publicada: **https://xharlse.github.io/spelling-bee/**
 
-```bash
-npm run build
-# luego: Netlify Drop, Vercel, Cloudflare Pages o GitHub Pages con la carpeta dist/
-```
-
-En el iPad:
+El micrófono del navegador solo funciona en **HTTPS**, así que esta URL es la
+que se usa en el iPad. Para dejarla con icono propio:
 
 1. Abrir la URL en **Safari**.
-2. Tocar **Compartir → Añadir a pantalla de inicio**.
-3. Abrirla desde el icono: arranca a pantalla completa y guarda el progreso en el iPad.
+2. Tocar **Compartir** (el cuadro con la flecha hacia arriba).
+3. Elegir **Añadir a pantalla de inicio** y confirmar con **Añadir**.
+
+El icono de la abeja queda en la pantalla de inicio y abre la app a pantalla
+completa, sin barra de Safari. Es un paso que Apple exige hacer en el propio
+dispositivo: no se puede instalar un icono de iOS desde otra máquina.
+
+### Publicar cambios
+
+Cada `git push` a `main` compila, corre las pruebas y publica en GitHub Pages
+mediante `.github/workflows/deploy.yml`. La app se sirve bajo el subdirectorio
+`/spelling-bee/` (ver `base` en `vite.config.ts` y las rutas relativas del
+manifest y del service worker).
 
 ### Probar la voz primero
 

@@ -59,6 +59,24 @@ button:disabled { opacity: 0.45; }
 }
 .notice button { margin-left: auto; border: 0; background: transparent; font-size: 1.3rem; line-height: 1; color: inherit; }
 
+.install-hint {
+  display: flex; align-items: flex-start; gap: 12px;
+  background: #e0f2fe;
+  border: 2px solid #7dd3fc;
+  color: #0c4a6e;
+  border-radius: 18px;
+  padding: 12px 14px;
+  margin-bottom: 14px;
+}
+.install-hint strong { display: block; font-size: 1.02rem; }
+.install-hint p { margin: 2px 0 0; line-height: 1.4; font-size: 0.95rem; }
+.install-hint b { white-space: nowrap; }
+.install-icon { font-size: 1.5rem; line-height: 1; }
+.install-hint button {
+  margin-left: auto; border: 0; background: transparent;
+  font-size: 1.4rem; line-height: 1; color: inherit; cursor: pointer;
+}
+
 .card {
   background: rgba(255, 255, 255, 0.92);
   border: 2px solid rgba(33, 48, 74, 0.08);
